@@ -7,21 +7,21 @@ import { useCarousel } from "@/hooks/use-carousel";
 const steps = [
   {
     src: "/twocups-switch.mp4",
-    poster: "/twocups-switch-poster.jpg",
+    poster: "/twocups-switch-poster.webp",
     title: "Switch to hi-key",
     description:
       "Long-press the globe icon and select hi-key. One tap and you\u2019re in.",
   },
   {
     src: "/twocups-getresults.mp4",
-    poster: "/twocups-getresults-poster.jpg",
+    poster: "/twocups-getresults-poster.webp",
     title: "Describe a scene",
     description:
       "Type a quick prompt. A vibe, a scene, an idea. Get 4 images back in seconds.",
   },
   {
     src: "/twocups-copypaste.mp4",
-    poster: "/twocups-copypaste-poster.jpg",
+    poster: "/twocups-copypaste-poster.webp",
     title: "Copy, paste, done",
     description:
       "Tap the image you like, paste it into the conversation. No saving, no app switching.",

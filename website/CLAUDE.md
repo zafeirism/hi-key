@@ -179,7 +179,8 @@ When updating FAQ copy, always update both locations in the same change.
 - Fonts: Inter (body via `next/font`), Nunito (headings via `font-heading` class)
 - OG image: static PNG at `public/og-image.png` (1200×630), referenced in layout.tsx metadata
 - SEO: JSON-LD (MobileApplication, WebSite, FAQPage), sitemap.ts, robots.txt, llms.txt
-- Animations: CSS `fade-up` class + Intersection Observer (`FadeUp` component), Lottie for feature cards, lazy-loaded MP4s
+- Animations: CSS `fade-up` class + Intersection Observer (`FadeUp` component), Lottie for feature cards, MP4s (the hero's `HeroVideo` is in the server HTML; below-the-fold `LazyVideo`s wait for it via `lib/hero-ready.ts`)
+- Media: re-pack every new MP4 with `ffmpeg -i in.mp4 -c copy -movflags +faststart out.mp4` (index first, lossless; Safari needs it to start quickly) and ship posters as WebP (`cwebp -q 90 -m 6 -sharp_yuv`)
 - App Store: `APP_STORE_URL` in `src/components/app-store-badge.tsx`; app id `6762464437` also in `layout.tsx` (Smart App Banner) and `public/llms.txt`
 
 ### Legal pages

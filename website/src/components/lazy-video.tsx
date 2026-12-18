@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
+import { heroReady } from "@/lib/hero-ready";
 
 interface LazyVideoProps {
   src: string;
@@ -14,7 +15,6 @@ interface LazyVideoProps {
   onTimeUpdate?: (progress: number) => void;
   /** Called once when video metadata loads, with duration in seconds */
   onDuration?: (seconds: number) => void;
-  fetchPriority?: "high" | "low" | "auto";
   lazyRootMargin?: string;
 }
 
@@ -27,18 +27,19 @@ export function LazyVideo({
   onEnded,
   onTimeUpdate,
   onDuration,
-  fetchPriority,
   lazyRootMargin = "400px",
 }: LazyVideoProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+  const [nearViewport, setNearViewport] = useState(false);
   const [srcLoaded, setSrcLoaded] = useState(false);
   const [visible, setVisible] = useState(false);
   const [userOptedIn, setUserOptedIn] = useState(false);
   const reducedMotion = useReducedMotion();
   const rafRef = useRef<number>(0);
 
-  // Lazy load: set src only when near viewport
+  // Lazy load: poster and src are set only when near the viewport, so they
+  // aren't fetched alongside the above-the-fold content
   useEffect(() => {
     const el = containerRef.current;
     if (!el) return;
@@ -46,7 +47,7 @@ export function LazyVideo({
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
-          setSrcLoaded(true);
+          setNearViewport(true);
           observer.disconnect();
         }
       },
@@ -56,6 +57,18 @@ export function LazyVideo({
     observer.observe(el);
     return () => observer.disconnect();
   }, [lazyRootMargin]);
+
+  // Video bytes wait for the hero video too, so they don't slow it down
+  useEffect(() => {
+    if (!nearViewport) return;
+    let cancelled = false;
+    heroReady.then(() => {
+      if (!cancelled) setSrcLoaded(true);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [nearViewport]);
 
   // Visibility tracking for play/pause
   useEffect(() => {
@@ -151,13 +164,11 @@ export function LazyVideo({
         ref={videoRef}
         muted
         playsInline
-        poster={poster}
+        poster={nearViewport ? poster : undefined}
         onEnded={handleEnded}
         onLoadedMetadata={handleLoadedMetadata}
         src={srcLoaded ? src : undefined}
         className="h-full w-full object-cover"
-        // @ts-expect-error -- fetchPriority is valid on video but not in React types yet
-        fetchPriority={fetchPriority}
       />
 
       {/* Reduced motion play button overlay */}

@@ -1,5 +1,5 @@
 import { AppStoreBadge } from "./app-store-badge";
-import { LazyVideo } from "./lazy-video";
+import { HeroVideo } from "./hero-video";
 
 export function Hero() {
   return (
@@ -22,12 +22,11 @@ export function Hero() {
 
         {/* Hero demo video */}
         <div className="flex justify-center lg:justify-end">
-          <LazyVideo
+          <HeroVideo
             src="/geekout.mp4"
-            poster="/geekout-poster.jpg"
-            playing
-            fetchPriority="high"
-            lazyRootMargin="0px"
+            poster="/geekout-poster.webp"
+            width={1080}
+            height={1080}
             className="w-full max-w-[460px] rounded-4xl overflow-hidden"
           />
         </div>
